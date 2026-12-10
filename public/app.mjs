@@ -4,6 +4,7 @@ import { Sound } from './sound.mjs';
 import { tierImage, breachChart } from './presentation.mjs';
 import { createStore, summary, RANK_KEYS } from './store.mjs';
 import { createGame, dailyGame, dayNumber } from './engine.mjs';
+import { showAd, clearAds } from './ads.mjs';
 
 const $ = id => document.getElementById(id);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -45,6 +46,34 @@ function setPhase(value) {
   $('landing').hidden = value !== 'landed';
   $('next-wrap').hidden = value !== 'landed';
   $('results').hidden = value !== 'done';
+  // ads belong to the start and results screens only: take them out before anything else happens
+  if (value !== 'intro') hideLobbyAd();
+  if (value !== 'done') clearAds($('ad-left'), $('ad-right'), $('ad-inline'));
+}
+
+// A small banner under the start screen, only where there is room to keep it well away from the buttons.
+function showLobbyAd() {
+  if (innerHeight < 700) return;
+  const size = innerWidth >= 760 ? [728, 90] : [320, 50];
+  if (!showAd($('ad-lobby'), 'lobby', size)) return;
+  document.body.classList.add('has-lobby-ad');
+  scene.hideNames = true;
+  scene.resize();
+}
+
+function hideLobbyAd() {
+  clearAds($('ad-lobby'));
+  document.body.classList.remove('has-lobby-ad');
+  scene.hideNames = false;
+  scene.resize();
+}
+
+// Tall ads either side of the results on wide screens, otherwise one inside the results.
+function showResultAds() {
+  if (innerWidth >= 1040 && innerHeight >= 700) {
+    const size = innerWidth >= 1360 ? [300, 600] : [160, 600];
+    for (const side of ['ad-left', 'ad-right']) showAd($(side), 'side', size);
+  } else if ($('ad-inline')) showAd($('ad-inline'), 'inline', [300, 250]);
 }
 
 function applySettings() {
@@ -271,6 +300,7 @@ async function showResults() {
     <p class="rule">YOUR STATS</p>
     <div class="stats-grid"><div><strong>${s.current}</strong><span>Current streak</span></div><div><strong>${s.played}</strong><span>Daily games</span></div><div><strong>${s.best}</strong><span>Best score</span></div><div><strong>${s.average}</strong><span>Average</span></div></div>
     <p class="rule">BREACH LOG · TALLER = RARER</p>${breachChart(game.results, escape)}
+    <div id="ad-inline" class="ad-slot ad-inline" hidden></div>
     <p class="rule">RANKS</p><ul class="band-list">${BANDS.map(b => `<li class="${b === band ? 'current' : ''}">${tierImage(b.tier)}<span class="band-range" style="color:${tierFor(b.tier).color}">${b.min === b.max ? b.min : b.max === 700 ? b.min + '+' : b.min + '–' + b.max}</span><span>${b.name}. ${b.text}</span></li>`).join('')}</ul>
     <div class="share-actions"><button class="quiet" id="copy-result">Copy result</button>${navigator.share ? '<button class="quiet" id="native-share">Share…</button>' : ''}</div>
     <div class="actions"><button class="quiet" data-action="logbook">SERVICE RECORD</button><button class="quiet" data-action="guide">HOW TO PLAY</button></div>
@@ -280,6 +310,7 @@ async function showResults() {
     <footer class="site-footer"><nav><a href="privacy.html">Privacy</a><a href="about.html">About</a></nav><p>Unofficial fan game. Not affiliated with Ubisoft.</p></footer>`;
   $('results').scrollTop = 0;
   updateHud();
+  showResultAds();
   document.dispatchEvent(new CustomEvent('sg:results'));
 }
 
@@ -453,4 +484,4 @@ if (dailyGame(store)) {
   setGame(engine.view());
   if (game.pausedAt) setGame(engine.pause(false));
   void resume();
-}
+} else showLobbyAd();

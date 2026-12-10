@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { PROMPTS } from '../public/bank/index.mjs';
 
-const BASE = process.env.BASE_URL || 'http://localhost:3051/Siegeillion/';
+const BASE = process.env.BASE_URL || 'http://localhost:3051/';
 await mkdir('output', { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome' });
 const errors = [];
@@ -108,7 +108,7 @@ await shot(page, '9-review');
 await page.reload();
 await phase(page, 'done');
 const saved = await cookie(page);
-assert.ok(saved && saved.path === '/Siegeillion/' && saved.value.length < 4000);
+assert.ok(saved && saved.path === '/' && saved.value.length < 4000);
 assert.ok(saved.expires - Date.now() / 1000 > 300 * 86400, 'cookie lasts');
 assert.equal(await page.evaluate(() => localStorage.length), 0, 'nothing in local storage');
 
@@ -168,6 +168,48 @@ if (await phone.locator('#practice-btn').count()) {
   }
   assert.ok(seen.size > 1, 'practice prompts should vary');
   console.log('practice checked');
+}
+
+// Ads: start and results screens only, and well clear of the buttons.
+const adCount = p => p.locator('.ad-unit').count();
+for (const [width, height, label] of [[1440, 900, 'wide'], [1100, 800, 'mid'], [390, 760, 'narrow']]) {
+  const p = await open(width, height);
+  await p.waitForTimeout(500);
+  assert.equal(await adCount(p), 1, `${label}: lobby banner`);
+  const banner = await p.locator('#ad-lobby').boundingBox();
+  const breach = await p.locator('#start-btn').boundingBox();
+  assert.ok(banner.y - (breach.y + breach.height) >= 150, `${label}: BREACH is ${Math.round(banner.y - breach.y - breach.height)}px from the ad`);
+  for (const box of await p.locator('#intro button, #intro a').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().bottom))) {
+    assert.ok(banner.y - box >= 50, `${label}: a button or link is too close to the banner`);
+  }
+  await shot(p, `ad-${label}-lobby`);
+  await p.click('#start-btn');
+  for (let round = 0; round < 7; round++) {
+    const prompt = await ready(p);
+    assert.equal(await adCount(p), 0, `${label}: no ads while answering`);
+    await p.fill('#answer', pick(prompt, 'legend'));
+    await p.press('#answer', 'Enter');
+    await p.waitForTimeout(150);
+    if (await p.evaluate(() => document.body.dataset.phase === 'answering')) await p.press('#answer', 'Enter');
+    await phase(p, 'landed');
+    assert.equal(await adCount(p), 0, `${label}: no ads on the result of a round`);
+    await p.waitForTimeout(350);
+    await p.click('#next-btn');
+  }
+  await phase(p, 'done');
+  await p.waitForTimeout(900);
+  await shot(p, `ad-${label}-results`);
+  if (width >= 1040) {
+    assert.equal(await p.locator('.ad-side .ad-unit').count(), 2, `${label}: side ads`);
+    const [left, right, column] = await Promise.all(['#ad-left', '#ad-right', '.result-score'].map(s => p.locator(s).boundingBox()));
+    assert.ok(left.x >= 0 && right.x + right.width <= width, `${label}: side ads on screen`);
+    assert.ok(left.x + left.width <= column.x && right.x >= column.x + column.width, `${label}: side ads clear of the results`);
+  } else {
+    assert.equal(await p.locator('#ad-inline .ad-unit').count(), 1, `${label}: inline ad`);
+    await p.locator('#ad-inline').scrollIntoViewIfNeeded();
+    await shot(p, `ad-${label}-inline`);
+  }
+  await p.context().close();
 }
 
 // Picking a character on the lobby sticks after a reload.

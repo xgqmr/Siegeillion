@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import sharp from 'sharp';
 import { figure, RUNNER_NAMES, POSE_NAMES, badge, drone } from './pixel-art.mjs';
 import { TIERS } from '../public/rules.mjs';
-import { homePage, infoPage } from '../src/html.mjs';
+import { homePage, infoPage, adsTxt } from '../src/html.mjs';
 
 await mkdir('public/assets', { recursive: true });
 const art = {
@@ -33,6 +33,9 @@ if (existsSync('local/practice.mjs') && !process.env.CI) {
   await copyFile('local/practice.mjs', 'dist/local/practice.mjs');
   extraScripts.push('local/practice.mjs');
 }
-await writeFile('dist/index.html', homePage({ extraScripts }));
-for (const page of ['about.html', 'privacy.html']) await writeFile(`dist/${page}`, infoPage(page));
+// Only GitHub's build loads real ads.
+const live = !!process.env.CI;
+await writeFile('dist/index.html', homePage({ extraScripts, live }));
+for (const page of ['about.html', 'privacy.html']) await writeFile(`dist/${page}`, infoPage(page, { live }));
+await writeFile('dist/ads.txt', adsTxt());
 console.log(`Drew ${Object.keys(art).length} sprites and built dist/${extraScripts.length ? ' with local extras' : ''}.`);

@@ -6,7 +6,9 @@ import { dailyPuzzle, FIRST_DAY } from '../public/deal.mjs';
 import { createStore, summary, encode, RANK_KEYS } from '../public/store.mjs';
 import { createGame, dailyGame, dayNumber } from '../public/engine.mjs';
 import { etDate, resetAt, matchAnswer, shareText, bandFor, TIERS, ROUNDS, ROUND_MS, PREVIEW_MS } from '../public/rules.mjs';
-import { homePage, infoPage } from '../src/html.mjs';
+import { homePage, infoPage, adsTxt } from '../src/html.mjs';
+import { showAd } from '../public/ads.mjs';
+import { ADS } from '../public/ads-config.mjs';
 import { MAPS, ROOMS, drawRoomArt } from '../public/maps.mjs';
 import { RUNNERS, POSES } from '../public/runners.mjs';
 
@@ -252,6 +254,25 @@ test('share text and ranks', () => {
   assert.equal(shareText(4, results), 'Siegeillion #4\n115/700 · 11 walls\n👑⬛🤓');
   assert.equal(bandFor(0).name, 'Unranked');
   assert.equal(bandFor(700).name, 'Legend Division');
+});
+
+test('ads: the real script is only in the published build, and ads.txt names the publisher', () => {
+  assert.equal(adsTxt(), 'google.com, pub-9396945152098474, DIRECT, f08c47fec0942fa0\n');
+  for (const page of [options => homePage(options), options => infoPage('privacy.html', options)]) {
+    assert.ok(page({ live: true }).includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9396945152098474'));
+    assert.ok(!page({}).includes('googlesyndication'));
+    assert.ok(page({ live: true }).includes('name="google-adsense-account"'));
+    assert.ok(!page({ live: true }).includes('ads-preview'));
+  }
+});
+
+test('an ad slot with no number shows nothing on the published site', () => {
+  const saved = ADS.slots.lobby;
+  ADS.slots.lobby = '';
+  let touched = false;
+  assert.equal(showAd({ replaceChildren: () => { touched = true; } }, 'lobby', [320, 50], { preview: false }), false);
+  assert.equal(touched, false);
+  ADS.slots.lobby = saved;
 });
 
 test('pages work from a subfolder, with no server, trackers or support links', () => {

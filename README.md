@@ -5,7 +5,7 @@ Unofficial fan project that began as a fork of [OpenKrillion](https://github.com
 
 ## Play
 
-https://hankbole-cmd.github.io/Siegeillion/
+https://siegeillion.com/
 
 It is a static site: no server, database or account. Stats, today's progress and settings are kept in one cookie (`sg`) on the player's device.
 
@@ -15,7 +15,7 @@ Needs Node 24 or newer. With Homebrew: `brew install node@24`, then add `/opt/ho
 
 ```sh
 npm ci
-npm run dev    # builds dist/ and serves http://localhost:3051/Siegeillion/
+npm run dev    # builds dist/ and serves http://localhost:3051/
 ```
 
 Checks: `npm test`, `npm run build && npm run check`, and `npm run test:browser` (needs Google Chrome and `npm run dev` running).
@@ -23,6 +23,10 @@ Checks: `npm test`, `npm run build && npm run check`, and `npm run test:browser`
 ## Publish
 
 Every push to `main` is tested, built and published by GitHub Actions. One-time setup: make the repository public, then in **Settings → Pages** set **Source** to **GitHub Actions**.
+
+## Ads
+
+Google AdSense settings are in `public/ads-config.mjs`. Ads show on the start screen and the results screen, never during a round. Only the published build loads real ads; local builds show dashed boxes. In AdSense, keep **Auto ads off**, or Google will place ads during play.
 
 ## Rules
 
