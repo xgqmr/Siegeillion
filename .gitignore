@@ -1,0 +1,8 @@
+node_modules/
+dist/
+output/
+private/
+.env*
+.DS_Store
+# Extras that stay on this computer and are never published
+/local/
