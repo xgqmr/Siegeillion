@@ -71,9 +71,9 @@ function hideLobbyAd() {
 // Tall ads either side of the results on wide screens, otherwise one inside the results.
 function showResultAds() {
   if (innerWidth >= 1040 && innerHeight >= 700) {
-    const size = innerWidth >= 1360 ? [300, 600] : [160, 600];
+    const size = innerWidth >= 1360 ? [160, 600] : [120, 600];
     for (const side of ['ad-left', 'ad-right']) showAd($(side), 'side', size);
-  } else if ($('ad-inline')) showAd($('ad-inline'), 'inline', [300, 250]);
+  } else if ($('ad-inline')) showAd($('ad-inline'), 'inline', [250, 250]);
 }
 
 function applySettings() {
