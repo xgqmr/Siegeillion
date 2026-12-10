@@ -51,6 +51,8 @@ Pick who breaches (`public/runners.mjs`): **Oryx** charges through walls, **Sled
 
 A game is one continuous breach: each round starts in the room where the last one stopped. `public/maps.mjs` holds the route, 27 maps with two or three rooms each (71 rooms, enough for the 70-wall maximum), unranked maps first and then the ranked pool (orange signs). There is always another wall ahead, so the count stays secret until the run stops.
 
+The written guide and FAQ are in `src/content/pages.mjs`.
+
 ## Editing questions
 
 | What | Where |

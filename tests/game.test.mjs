@@ -6,7 +6,7 @@ import { dailyPuzzle, FIRST_DAY } from '../public/deal.mjs';
 import { createStore, summary, encode, RANK_KEYS } from '../public/store.mjs';
 import { createGame, dailyGame, dayNumber } from '../public/engine.mjs';
 import { etDate, resetAt, matchAnswer, shareText, bandFor, TIERS, ROUNDS, ROUND_MS, PREVIEW_MS } from '../public/rules.mjs';
-import { homePage, infoPage, adsTxt } from '../src/html.mjs';
+import { homePage, infoPage, adsTxt, INFO_PAGES } from '../src/html.mjs';
 import { showAd } from '../public/ads.mjs';
 import { ADS } from '../public/ads-config.mjs';
 import { MAPS, ROOMS, drawRoomArt } from '../public/maps.mjs';
@@ -280,6 +280,19 @@ test('there is no ad space on the start screen, and side ads are not pinned', ()
   const css = readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
   assert.ok(!/ad-lobby|has-lobby-ad/.test(css));
   assert.ok(!/\.ad-[a-z]+\{[^}]*position:(fixed|sticky)/.test(css));
+});
+
+test('the guide and FAQ are substantial, linked and match the game', () => {
+  const words = html => html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  const guide = infoPage('guide.html'), faq = infoPage('faq.html');
+  assert.ok(words(guide) > 900, `guide has ${words(guide)} words`);
+  assert.ok(words(faq) > 500, `faq has ${words(faq)} words`);
+  for (const page of [guide, faq]) assert.ok(!/practice|undefined|NaN|\[object/i.test(page));
+  for (const t of Object.values(TIERS)) assert.ok(guide.includes(`<td>${t.name}</td><td>${t.score}</td><td>${t.walls}</td>`), t.name);
+  for (const r of Object.values(RUNNERS)) assert.ok(guide.includes(r.name));
+  // every example question in the guide really is in the game
+  for (const [, text] of guide.matchAll(/<li>(Name [^<]+)<\/li>/g)) assert.ok(PROMPTS.some(p => p.text === text), text);
+  for (const page of INFO_PAGES) assert.ok(homePage().includes(`href="${page}"`), page);
 });
 
 test('pages work from a subfolder, with no server, trackers or support links', () => {

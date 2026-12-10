@@ -16,7 +16,7 @@ const scan = async dir => {
 };
 for (const dir of ['src', 'public', 'scripts', 'tests', '.github']) await scan(dir);
 assert.equal(execFileSync('git', ['ls-files', 'local', 'dist']).toString(), '', 'local/ and dist/ must never be committed');
-for (const page of ['index.html', 'about.html', 'privacy.html']) {
+for (const page of ['index.html', 'guide.html', 'faq.html', 'about.html', 'privacy.html']) {
   const html = await readFile('dist/' + page, 'utf8');
   for (const [, path] of html.matchAll(/(?:src|href)="((?!https?:|#|\.\/)[^"]+)"/g)) await access('dist/' + path);
 }

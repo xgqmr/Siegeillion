@@ -1,5 +1,6 @@
 import { SITE } from './config.mjs';
 import { GUIDE } from './content/guide.mjs';
+import { guideBody, faqBody } from './content/pages.mjs';
 import { RUNNERS } from '../public/runners.mjs';
 import { ADS } from '../public/ads-config.mjs';
 
@@ -18,7 +19,7 @@ function head(title, page, live) {
   return `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d1014"><title>${esc(title)}</title><meta name="description" content="${esc(SITE.description)}"><link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(SITE.description)}"><meta property="og:image" content="${SITE.url}assets/og.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="assets/favicon.png" type="image/png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="preload" href="assets/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css">${adTags(live)}`;
 }
 
-const footer = () => `<footer class="site-footer"><nav aria-label="Site footer"><a href="privacy.html">Privacy</a><a href="about.html">About</a></nav><p>Unofficial fan game. Not affiliated with Ubisoft.</p></footer>`;
+const footer = () => `<footer class="site-footer"><nav aria-label="Site footer"><a href="guide.html">Guide</a><a href="faq.html">FAQ</a><a href="privacy.html">Privacy</a><a href="about.html">About</a></nav><p>Unofficial fan game. Not affiliated with Ubisoft.</p></footer>`;
 
 const guide = () => GUIDE.map(([title, body]) => `<section><h3>${esc(title)}</h3><p>${esc(body)}</p></section>`).join('');
 
@@ -45,15 +46,15 @@ export function homePage({ extraScripts = [], live = false } = {}) {
   <section id="prompt-card" class="prompt-card" aria-live="polite" hidden><p class="eyebrow"><span id="prompt-number">PROMPT 1 OF 7</span><span id="prompt-category" class="category"></span><span id="prompt-unverified" class="unverified" hidden>unverified</span></p><h2 id="prompt-text"></h2><p id="prompt-hint" class="hint"></p><p id="prompt-asof" class="asof"></p></section>
   <div id="breach-label" class="breach-label" hidden><span id="breach-answer"></span><strong id="wall-count"></strong></div>
   <section id="landing" class="landing" aria-live="polite" hidden><img id="land-icon" class="land-icon" src="assets/rank-copper.svg" alt="" width="72" height="72"><p id="land-tier" class="land-tier"></p><h2 id="land-answer"></h2><p id="land-points"></p><p id="land-quip"></p></section>
-  <div class="intro" id="intro"><p id="lobby-stats" class="lobby-stats"></p><button id="start-btn" class="big-btn">▶ BREACH</button><div class="intro-meta"><span id="day-number">OP …</span><nav><button id="logbook-btn">RECORD</button><button id="guide-btn">HOW TO PLAY</button></nav></div><p id="boot-error" class="error" hidden></p><p class="disclaimer">Unofficial fan game · roster through Sept 2026 · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a></p></div>
+  <div class="intro" id="intro"><p id="lobby-stats" class="lobby-stats"></p><button id="start-btn" class="big-btn">▶ BREACH</button><div class="intro-meta"><span id="day-number">OP …</span><nav><button id="logbook-btn">RECORD</button><button id="guide-btn">HOW TO PLAY</button></nav></div><p id="boot-error" class="error" hidden></p><p class="disclaimer">Unofficial fan game · roster through Sept 2026 · <a href="guide.html">Guide</a> · <a href="faq.html">FAQ</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a></p></div>
   <div id="answer-dock" class="answer-dock" hidden><div class="answer-status" role="status" id="answer-status"></div><form id="answer-form" autocomplete="off"><div class="timer" aria-label="Seconds remaining"><span id="timer-number">25</span></div><div class="input-wrap"><label class="sr-only" for="answer">Your answer</label><input id="answer" name="answer" placeholder="type one answer…" maxlength="256" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="send"><div class="time-bar"></div></div><button id="submit-btn" type="submit">LOCK IN</button></form></div>
   <p class="preview-label" id="preview-label" hidden></p>
   <div class="next-wrap" id="next-wrap" hidden><button class="big-btn" id="next-btn">CONTINUE ▶</button></div>
   <section class="results" id="results" aria-label="Results" hidden tabindex="-1"></section>
   <noscript><div class="noscript">Siegeillion needs JavaScript.</div></noscript>
 </main>
-<dialog id="menu-dialog" class="panel"><button class="close" data-close aria-label="Close menu">×</button><h2>Menu</h2><nav class="menu-nav"><button data-action="daily">▶ Daily game</button><button data-action="logbook">⟲ Service record</button><button data-action="guide">? How to play</button><button data-action="settings">⚙ Settings</button><a href="about.html">About</a><a href="privacy.html">Privacy</a></nav></dialog>
-<dialog id="guide-dialog" class="panel"><button class="close" data-close aria-label="Close guide">×</button><h2>How to play</h2>${guide()}</dialog>
+<dialog id="menu-dialog" class="panel"><button class="close" data-close aria-label="Close menu">×</button><h2>Menu</h2><nav class="menu-nav"><button data-action="daily">▶ Daily game</button><button data-action="logbook">⟲ Service record</button><button data-action="guide">? How to play</button><button data-action="settings">⚙ Settings</button><a href="guide.html">Guide</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a></nav></dialog>
+<dialog id="guide-dialog" class="panel"><button class="close" data-close aria-label="Close guide">×</button><h2>How to play</h2>${guide()}<p><a href="guide.html">Full guide</a> · <a href="faq.html">FAQ</a></p></dialog>
 <dialog id="settings-dialog" class="panel"><button class="close" data-close aria-label="Close settings">×</button><h2>Settings</h2>${SETTINGS.map(([key, title, help]) => `<label class="setting"><span><strong>${title}</strong><small>${help}</small></span><input type="checkbox" data-setting="${key}"></label>`).join('')}<p class="muted">Saved in a cookie on this device. No account needed.</p></dialog>
 <dialog id="wardrobe-dialog" class="panel"><button class="close" data-close aria-label="Close operator list">×</button><h2>Your operator</h2>${runnerPicker()}<h2>Your drone</h2><div id="buddy-list" class="buddy-list"></div><p class="muted">Earn drone skins with your best daily streak.</p></dialog>
 <dialog id="logbook-dialog" class="panel"><button class="close" data-close aria-label="Close record">×</button><h2>Service record</h2><div id="logbook-content"></div><button id="export-history" class="quiet">Export my history ↓</button><p class="muted">Saved in a cookie on this device.</p></dialog>
@@ -74,7 +75,15 @@ const about = () => `<h1>About Siegeillion</h1><p>A fan-made daily trivia game a
 <h2>Accuracy</h2><p>The questions are fan-written. Weapon stats are unverified estimates, bomb sites and room names come from fan guides, and many loadout and history answers have not been checked. The roster runs through September 2026; weapons and gadgets through June 2026.</p>
 <h2>How to play</h2>${guide()}`;
 
+const PAGES = {
+  'guide.html': ['How to play', guideBody],
+  'faq.html': ['FAQ', faqBody],
+  'about.html': ['About', about],
+  'privacy.html': ['Privacy', () => PRIVACY],
+};
+export const INFO_PAGES = Object.keys(PAGES);
+
 export function infoPage(page, { live = false } = {}) {
-  const privacy = page === 'privacy.html';
-  return `<!doctype html><html lang="en"><head>${head(`${privacy ? 'Privacy' : 'About'} · Siegeillion`, page, live)}</head><body class="info-page"><main><a class="back-link" href="./">← BACK TO THE GAME</a>${privacy ? PRIVACY : about()}${footer()}</main></body></html>`;
+  const [title, body] = PAGES[page];
+  return `<!doctype html><html lang="en"><head>${head(`${title} · Siegeillion`, page, live)}</head><body class="info-page"><main><a class="back-link" href="./">← BACK TO THE GAME</a>${body()}${footer()}</main></body></html>`;
 }

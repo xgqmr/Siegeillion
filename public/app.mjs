@@ -297,7 +297,7 @@ async function showResults() {
     <p class="rule">DEBRIEF · TAP A ROUND FOR EVERY ANSWER</p>
     <ul class="answer-review">${game.results.map((r, i) => `<li><button class="review-toggle" aria-expanded="false" data-review="${i}" style="--color:${tierFor(r.tier).color}"><span class="review-number">${i + 1}</span><i class="review-dot">${tierImage(r.tier)}</i><span class="review-question">${escape(game.prompts[i].text)}<small>${escape(r.answer || '—')} · ${tierFor(r.tier).name}</small></span><span class="review-points">${r.score}</span><span class="review-sign">+</span></button><div class="review-expanded" hidden></div></li>`).join('')}</ul>
     <p class="reset-countdown" id="reset-countdown"></p>
-    <footer class="site-footer"><nav><a href="privacy.html">Privacy</a><a href="about.html">About</a></nav><p>Unofficial fan game. Not affiliated with Ubisoft.</p></footer>`;
+    <footer class="site-footer"><nav><a href="guide.html">Guide</a><a href="faq.html">FAQ</a><a href="privacy.html">Privacy</a><a href="about.html">About</a></nav><p>Unofficial fan game. Not affiliated with Ubisoft.</p></footer>`;
   $('results').scrollTop = 0;
   updateHud();
   showResultAds();
