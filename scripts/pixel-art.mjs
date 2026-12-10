@@ -92,42 +92,81 @@ const ORYX_LOOK = {
 };
 
 // ---------------------------------------------------------------- Sledge
-// Black hood and gas mask, olive combat uniform, black vest and gloves, and the breaching hammer.
-const SLEDGE = { olive: '#5b6140', oliveDark: '#454a31', black: '#22252b', mask: '#33373f', lens: '#8fd3e8' };
+// Navy-black hood and combat kit, a big gas mask with a round filter, a Union Jack on the shoulder,
+// a vest full of pouches and a heavy black breaching hammer.
+const SLEDGE = { suit: '#39404d', shade: '#2a303b', vest: '#20242c', pouch: '#353b47', edge: '#59627a', hood: '#2b313c', mask: '#161a20', lens: '#7fb6c9' };
 function sledgeHead(p, x, y, mood) {
   const c = SLEDGE;
-  p.oval(x, y - 1, 9, 10, OUTLINE);
-  p.oval(x, y - 1, 8, 9, c.black);
-  block(p, x - 2, y - 3, 11, 10, c.mask);
-  for (const dx of [0, 6]) {
-    p.rect(x - 1 + dx, y - 2, 4, 4, OUTLINE);
-    p.rect(x + dx, y - 1, 2, 2, mood === 'hurt' ? '#ffffff' : mood === 'smug' ? ACCENT : c.lens);
+  // hood
+  p.oval(x - 1, y - 1, 10, 11, OUTLINE);
+  p.oval(x - 1, y - 1, 9, 10, c.hood);
+  p.line([[x - 7, y - 7], [x - 2, y - 10], [x + 4, y - 9]], c.edge, 1);
+  // face piece
+  p.poly([[x - 3, y - 5], [x + 7, y - 4], [x + 10, y + 3], [x + 7, y + 8], [x - 1, y + 8], [x - 4, y + 2]], c.mask);
+  p.line([[x - 3, y - 5], [x + 6, y - 4]], c.edge, 1);
+  // two round lenses
+  const glow = mood === 'hurt' ? '#ffffff' : mood === 'smug' ? ACCENT : c.lens;
+  for (const [dx, r] of [[0, 3], [7, 3]]) {
+    p.oval(x + dx, y - 1, r, r, '#6a7488');
+    p.oval(x + dx, y - 1, r - 1, r - 1, glow);
+    p.put(x + dx - 1, y - 2, '#eaf6fb');
   }
-  block(p, x + 3, y + 5, 6, 5, c.black);
-  p.rect(x + 5, y + 7, 3, 2, '#6b717c');
+  // filter canister
+  p.oval(x + 8, y + 6, 5, 5, OUTLINE);
+  p.oval(x + 8, y + 6, 4, 4, '#454d5c');
+  p.oval(x + 8, y + 6, 2, 2, '#1b1f27');
+}
+// 11 x 7: mostly blue, with the white-edged diagonals and the red cross
+function unionJack(p, x, y) {
+  block(p, x, y, 11, 7, '#22357a');
+  for (let i = 0; i < 11; i++) {
+    const row = Math.round(i * 0.6);
+    p.put(x + i, y + row, '#f2f4f8'); p.put(x + i, y + 6 - row, '#f2f4f8');
+  }
+  p.rect(x + 4, y, 3, 7, '#f2f4f8'); p.rect(x, y + 2, 11, 3, '#f2f4f8');
+  p.rect(x + 5, y, 1, 7, '#d8312b'); p.rect(x, y + 3, 11, 1, '#d8312b');
 }
 function sledgeTorso(p, x, y, lean) {
   const c = SLEDGE;
-  p.poly([[x - 13 + lean, y - 2], [x + 12 + lean, y - 2], [x + 8, y + 20], [x - 8, y + 20]], OUTLINE);
-  p.poly([[x - 11 + lean, y - 1], [x + 11 + lean, y - 1], [x + 7, y + 19], [x - 7, y + 19]], c.olive);
-  p.rect(x - 8 + lean, y + 1, 17, 13, c.black);
-  for (const dx of [-5, 1, 7]) { p.rect(x + dx - 2 + lean, y + 7, 5, 6, OUTLINE); p.rect(x + dx - 1 + lean, y + 8, 3, 4, c.mask); }
-  p.rect(x - 6 + lean, y + 3, 5, 2, c.mask);
-  block(p, x - 8, y + 16, 16, 3, c.black);
+  p.poly([[x - 14 + lean, y - 2], [x + 13 + lean, y - 2], [x + 8, y + 20], [x - 8, y + 20]], OUTLINE);
+  p.poly([[x - 12 + lean, y - 1], [x + 12 + lean, y - 1], [x + 7, y + 19], [x - 7, y + 19]], c.suit);
+  // high collar and plate carrier
+  p.rect(x - 5 + lean, y - 3, 11, 3, c.shade);
+  p.rect(x - 9 + lean, y + 1, 19, 15, c.vest);
+  p.line([[x - 9 + lean, y + 1], [x - 5 + lean, y - 2]], c.vest, 3); p.line([[x + 9 + lean, y + 1], [x + 5 + lean, y - 2]], c.vest, 3);
+  p.rect(x - 7 + lean, y + 3, 15, 1, c.edge);
+  for (const dx of [-6, 0, 6]) {
+    p.rect(x + dx - 3 + lean, y + 7, 6, 8, OUTLINE);
+    p.rect(x + dx - 2 + lean, y + 8, 4, 6, c.pouch);
+    p.rect(x + dx - 2 + lean, y + 8, 4, 2, c.edge);
+  }
+  block(p, x - 8, y + 17, 17, 2, c.vest);
 }
 const SLEDGE_LOOK = {
   head: sledgeHead, torso: sledgeTorso,
-  upper: [SLEDGE.oliveDark, SLEDGE.olive], fore: [SLEDGE.oliveDark, SLEDGE.olive], hand: SLEDGE.black,
-  legs: [SLEDGE.oliveDark, SLEDGE.olive], armWidth: 7, boot: ['#14161a', '#22252b'],
-  legExtra(p, m, near) { if (near) block(p, m[1][0] - 3, m[1][1] - 3, 6, 6, SLEDGE.black); },
+  upper: [SLEDGE.shade, SLEDGE.suit], fore: [SLEDGE.shade, SLEDGE.suit], hand: '#15181e',
+  legs: [SLEDGE.shade, SLEDGE.suit], armWidth: 8, boot: ['#111318', '#1c2027'],
+  armExtra(p, m, near) {
+    if (!near) return;
+    // shoulder patch and glove cuff
+    unionJack(p, Math.round(m[0][0]) - 5, Math.round(m[0][1]) + 1);
+    p.rect(m[2][0] - 4, m[2][1] - 5, 8, 2, SLEDGE.vest);
+  },
+  legExtra(p, m, near) {
+    if (!near) return;
+    block(p, m[1][0] - 3, m[1][1] - 3, 7, 7, SLEDGE.vest);
+    p.rect(m[1][0] - 2, m[1][1] - 2, 5, 1, SLEDGE.edge);
+  },
 };
 // from = end of the handle, to = centre of the hammer head
 function hammer(p, from, to) {
-  limb(p, [from, to], '#8a8f99', 3);
+  limb(p, [from, to], '#6e5846', 3);
   const dx = to[0] - from[0], dy = to[1] - from[1], length = Math.hypot(dx, dy) || 1;
-  const nx = -dy / length * 7, ny = dx / length * 7;
-  limb(p, [[to[0] - nx, to[1] - ny], [to[0] + nx, to[1] + ny]], '#4a4f59', 7);
-  p.rect(to[0] - nx - 1, to[1] - ny - 1, 3, 3, ACCENT);
+  const ux = dx / length, uy = dy / length, nx = -uy * 8, ny = ux * 8;
+  // a heavy black head with lit edges, so it reads against dark rooms
+  limb(p, [[to[0] - nx, to[1] - ny], [to[0] + nx, to[1] + ny]], '#23262d', 9);
+  p.line([[to[0] - nx - ux * 3, to[1] - ny - uy * 3], [to[0] + nx - ux * 3, to[1] + ny - uy * 3]], '#6b7385', 1);
+  for (const side of [-1, 1]) p.rect(to[0] + nx * side - 2, to[1] + ny * side - 2, 3, 3, '#8b93a6');
 }
 
 // ---------------------------------------------------------------- Buck
@@ -183,15 +222,23 @@ function rifle(p, from, to) {
 }
 
 // ---------------------------------------------------------------- Aruni
-// Dark hair tied high, black and teal Nighthaven kit, and the cybernetic arm she punches with.
-const ARUNI = { skin: '#b98260', shade: '#9a6848', hair: '#1c1512', top: '#2c3a42', trim: '#1fb7a6', metal: '#c3ccd6', metalDark: '#7d8794', pants: '#3a4148' };
+// A sleek black bob, olive-grey tactical suit with a padded vest and rust-red straps,
+// and the cybernetic arm she punches with.
+const ARUNI = {
+  skin: '#c9906a', shade: '#a87250', hair: '#17131a', shine: '#3d3548',
+  suit: '#716d58', suitShade: '#565342', vest: '#514e3f', pad: '#86826a', strap: '#9c4636',
+  trim: '#1fb7a6', metal: '#aeb7c2', metalDark: '#6c7480',
+};
 function aruniHead(p, x, y, mood) {
   const c = ARUNI;
-  block(p, x - 5, y - 3, 11, 11, c.skin);
-  p.poly([[x - 7, y - 3], [x - 4, y - 8], [x + 4, y - 8], [x + 7, y - 3], [x - 3, y - 2], [x - 4, y + 5], [x - 7, y + 4]], c.hair);
-  p.oval(x - 4, y - 9, 4, 4, c.hair);
-  p.rect(x - 6, y - 7, 3, 2, c.trim);
-  p.rect(x + 1, y + 5, 4, 1, mood === 'smug' ? '#f2f6fb' : '#7a4a36');
+  block(p, x - 4, y - 3, 11, 11, c.skin);
+  p.rect(x + 3, y + 8, 3, 2, c.shade);
+  // chin-length bob with a side-swept fringe
+  p.poly([[x - 9, y + 9], [x - 10, y - 2], [x - 6, y - 8], [x + 2, y - 9], [x + 7, y - 6], [x + 8, y - 1], [x + 5, y - 3], [x - 1, y - 2], [x - 3, y + 1], [x - 3, y + 9], [x - 6, y + 10]], c.hair);
+  p.poly([[x - 1, y - 6], [x + 7, y - 5], [x + 6, y - 2], [x + 1, y - 2]], c.hair);
+  p.line([[x - 6, y - 5], [x - 1, y - 7], [x + 3, y - 7]], c.shine, 1);
+  p.line([[x - 8, y], [x - 7, y + 6]], c.shine, 1);
+  p.rect(x + 1, y + 5, 4, 1, mood === 'smug' ? '#f2f6fb' : '#8a4a40');
   face(p, x, y, mood);
 }
 function slimTorso(p, x, y, lean, color) {
@@ -201,19 +248,38 @@ function slimTorso(p, x, y, lean, color) {
 const ARUNI_LOOK = {
   head: aruniHead,
   torso(p, x, y, lean) {
-    slimTorso(p, x, y, lean, ARUNI.top);
-    p.rect(x - 6 + lean, y + 2, 13, 9, '#1b252b');
-    p.line([[x - 6 + lean, y + 2], [x + 6 + lean, y + 11]], ARUNI.trim, 2);
-    block(p, x - 6, y + 16, 12, 3, '#1b252b');
+    const c = ARUNI;
+    slimTorso(p, x, y, lean, c.suit);
+    p.rect(x - 4 + lean, y - 3, 9, 3, c.suitShade);
+    // padded vest with a centre zip and shoulder straps
+    p.poly([[x - 8 + lean, y + 1], [x + 8 + lean, y + 1], [x + 6 + lean, y + 14], [x - 6 + lean, y + 14]], c.vest);
+    p.rect(x - 6 + lean, y + 3, 5, 5, c.pad); p.rect(x + 2 + lean, y + 3, 5, 5, c.pad);
+    p.rect(x + lean, y + 1, 1, 13, OUTLINE);
+    p.line([[x - 8 + lean, y - 1], [x - 3 + lean, y + 5]], c.strap, 2); p.line([[x + 8 + lean, y - 1], [x + 4 + lean, y + 5]], c.strap, 2);
+    p.rect(x - 5 + lean, y + 10, 4, 3, c.suitShade); p.rect(x + 2 + lean, y + 10, 4, 3, c.suitShade);
+    block(p, x - 6, y + 16, 12, 3, '#33312a');
+    p.rect(x - 1, y + 16, 3, 3, c.strap);
   },
-  upper: [ARUNI.shade, ARUNI.metalDark], fore: [ARUNI.shade, ARUNI.metal], hand: ARUNI.metalDark,
-  legs: ['#2b3137', ARUNI.pants], armWidth: 7, boot: ['#15181c', '#22262c'],
+  upper: [ARUNI.suitShade, ARUNI.metalDark], fore: [ARUNI.suitShade, ARUNI.metal], hand: ARUNI.metalDark,
+  legs: [ARUNI.suitShade, ARUNI.suit], armWidth: 7, boot: ['#231d18', '#37302a'],
   armExtra(p, m, near) {
+    if (!near) { block(p, m[2][0] - 3, m[2][1] - 3, 6, 6, '#2b2a24'); return; }
+    // olive shoulder plate, then the prosthetic with glowing joints
+    block(p, m[0][0] - 4, m[0][1] - 4, 9, 7, ARUNI.pad);
+    p.rect(m[0][0] - 4, m[0][1] + 1, 9, 1, ARUNI.strap);
+    p.rect(m[1][0] - 2, m[1][1] - 2, 4, 4, OUTLINE); p.rect(m[1][0] - 1, m[1][1] - 1, 2, 2, ARUNI.trim);
+  },
+  handExtra(p, m, near) {
     if (!near) return;
-    // glowing joints on the prosthetic
-    for (const [x, y] of [m[0], m[1]]) { p.rect(x - 2, y - 2, 4, 4, OUTLINE); p.rect(x - 1, y - 1, 2, 2, ARUNI.trim); }
-    block(p, m[2][0] - 4, m[2][1] - 4, 9, 9, ARUNI.metal);
-    p.rect(m[2][0] - 1, m[2][1] - 4, 2, 9, ARUNI.trim);
+    p.oval(m[2][0], m[2][1], 5, 5, OUTLINE);
+    p.oval(m[2][0], m[2][1], 4, 4, ARUNI.metal);
+    p.line([[m[2][0] - 3, m[2][1] - 2], [m[2][0] + 3, m[2][1] - 2]], ARUNI.metalDark, 1);
+    p.rect(m[2][0] - 1, m[2][1], 3, 2, ARUNI.trim);
+  },
+  legExtra(p, m, near) {
+    if (!near) return;
+    block(p, m[1][0] - 3, m[1][1] - 3, 7, 6, ARUNI.vest);
+    block(p, (m[0][0] + m[1][0]) / 2 - 2, (m[0][1] + m[1][1]) / 2 - 3, 6, 7, '#33312a');
   },
 };
 
@@ -447,6 +513,7 @@ export function figure(runner, pose = 'stand') {
     limb(p, [m[1], m[2]], look.fore[side], look.armWidth - 1);
     look.armExtra?.(p, m, near);
     block(p, m[2][0] - 3, m[2][1] - 3, 6, 6, look.hand);
+    look.handExtra?.(p, m, near);
   };
   const leg = (points, near) => {
     const m = move(points);
