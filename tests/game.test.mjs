@@ -267,12 +267,19 @@ test('ads: the real script is only in the published build, and ads.txt names the
 });
 
 test('an ad slot with no number shows nothing on the published site', () => {
-  const saved = ADS.slots.lobby;
-  ADS.slots.lobby = '';
+  const saved = ADS.slots.side;
+  ADS.slots.side = '';
   let touched = false;
-  assert.equal(showAd({ replaceChildren: () => { touched = true; } }, 'lobby', [320, 50], { preview: false }), false);
+  assert.equal(showAd({ replaceChildren: () => { touched = true; } }, 'side', [160, 600], { preview: false }), false);
   assert.equal(touched, false);
-  ADS.slots.lobby = saved;
+  ADS.slots.side = saved;
+});
+
+test('there is no ad space on the start screen, and side ads are not pinned', () => {
+  assert.ok(!/ad-lobby|ad-slot/.test(homePage()));
+  const css = readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
+  assert.ok(!/ad-lobby|has-lobby-ad/.test(css));
+  assert.ok(!/\.ad-[a-z]+\{[^}]*position:(fixed|sticky)/.test(css));
 });
 
 test('pages work from a subfolder, with no server, trackers or support links', () => {

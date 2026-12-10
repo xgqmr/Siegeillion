@@ -26,7 +26,7 @@ Every push to `main` is tested, built and published by GitHub Actions. One-time 
 
 ## Ads
 
-Google AdSense settings are in `public/ads-config.mjs`. Ads show on the start screen and the results screen, never during a round. Only the published build loads real ads; local builds show dashed boxes. In AdSense, keep **Auto ads off**, or Google will place ads during play.
+Google AdSense settings are in `public/ads-config.mjs`. Ads show on the results screen only, never on the start screen or during a round. The side ads must keep scrolling with the page, because AdSense does not allow two ads that stay put. Only the published build loads real ads; local builds show dashed boxes. In AdSense, keep **Auto ads off**, or Google will place ads during play.
 
 ## Rules
 

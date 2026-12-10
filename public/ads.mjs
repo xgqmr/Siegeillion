@@ -1,4 +1,4 @@
-// Puts ad units on the start and results screens. Never during a round.
+// Puts ad units on the results screen. Never on the start screen or during a round.
 import { ADS } from './ads-config.mjs';
 
 // Builds made on your own computer draw dashed boxes instead, so real ads are never loaded or clicked.

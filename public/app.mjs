@@ -46,31 +46,17 @@ function setPhase(value) {
   $('landing').hidden = value !== 'landed';
   $('next-wrap').hidden = value !== 'landed';
   $('results').hidden = value !== 'done';
-  // ads belong to the start and results screens only: take them out before anything else happens
-  if (value !== 'intro') hideLobbyAd();
-  if (value !== 'done') clearAds($('ad-left'), $('ad-right'), $('ad-inline'));
-}
-
-// A small banner under the start screen, only where there is room to keep it well away from the buttons.
-function showLobbyAd() {
-  if (innerHeight < 700) return;
-  const size = innerWidth >= 760 ? [728, 90] : [320, 50];
-  if (!showAd($('ad-lobby'), 'lobby', size)) return;
-  document.body.classList.add('has-lobby-ad');
-  scene.hideNames = true;
-  scene.resize();
-}
-
-function hideLobbyAd() {
-  clearAds($('ad-lobby'));
-  document.body.classList.remove('has-lobby-ad');
-  scene.hideNames = false;
-  scene.resize();
+  // ads belong to the results screen only: take them out before anything else happens
+  if (value !== 'done') {
+    clearAds($('ad-left'), $('ad-right'), $('ad-inline'));
+    delete $('results').dataset.game;
+  }
 }
 
 // Tall ads either side of the results on wide screens, otherwise one inside the results.
+// All of them scroll with the page: AdSense does not allow a pair of ads that stay put.
 function showResultAds() {
-  if (innerWidth >= 1040 && innerHeight >= 700) {
+  if (innerWidth >= 1080 && innerHeight >= 700) {
     const size = innerWidth >= 1360 ? [160, 600] : [120, 600];
     for (const side of ['ad-left', 'ad-right']) showAd($(side), 'side', size);
   } else if ($('ad-inline')) showAd($('ad-inline'), 'inline', [250, 250]);
@@ -291,10 +277,14 @@ async function next() {
 
 async function showResults() {
   setPhase('done');
+  // Already on screen (for example "Daily game" chosen again): keep it, so ads are not requested twice.
+  if ($('results').dataset.game === game.id) return;
+  $('results').dataset.game = game.id;
   const score = total(), band = bandFor(score), s = stats();
   review = engine.review();
   document.documentElement.style.setProperty('--tier', tierFor(band.tier).color);
   $('results').innerHTML = `
+    <aside id="ad-left" class="ad-slot ad-side ad-left" hidden></aside><aside id="ad-right" class="ad-slot ad-side ad-right" hidden></aside>
     <header class="result-header"><span class="result-brand">SIEGE<em>ILLION</em></span><span>${game.label ? escape(game.label) + ' · ' : ''}Op #${game.dayNumber} complete</span></header>
     <div class="result-score">${tierImage(band.tier)}<strong>${score}</strong><span>${band.name} · ${wallsFor(game.results)} walls</span></div>
     <p class="rule">YOUR STATS</p>
@@ -484,4 +474,4 @@ if (dailyGame(store)) {
   setGame(engine.view());
   if (game.pausedAt) setGame(engine.pause(false));
   void resume();
-} else showLobbyAd();
+}

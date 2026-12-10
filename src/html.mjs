@@ -50,7 +50,6 @@ export function homePage({ extraScripts = [], live = false } = {}) {
   <p class="preview-label" id="preview-label" hidden></p>
   <div class="next-wrap" id="next-wrap" hidden><button class="big-btn" id="next-btn">CONTINUE ▶</button></div>
   <section class="results" id="results" aria-label="Results" hidden tabindex="-1"></section>
-  <aside id="ad-left" class="ad-slot ad-side ad-left" hidden></aside><aside id="ad-right" class="ad-slot ad-side ad-right" hidden></aside><aside id="ad-lobby" class="ad-slot ad-lobby" hidden></aside>
   <noscript><div class="noscript">Siegeillion needs JavaScript.</div></noscript>
 </main>
 <dialog id="menu-dialog" class="panel"><button class="close" data-close aria-label="Close menu">×</button><h2>Menu</h2><nav class="menu-nav"><button data-action="daily">▶ Daily game</button><button data-action="logbook">⟲ Service record</button><button data-action="guide">? How to play</button><button data-action="settings">⚙ Settings</button><a href="about.html">About</a><a href="privacy.html">Privacy</a></nav></dialog>

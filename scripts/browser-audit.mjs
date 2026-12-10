@@ -170,18 +170,12 @@ if (await phone.locator('#practice-btn').count()) {
   console.log('practice checked');
 }
 
-// Ads: start and results screens only, and well clear of the buttons.
+// Ads: results screen only, scrolling with the page and clear of the content.
 const adCount = p => p.locator('.ad-unit').count();
 for (const [width, height, label] of [[1440, 900, 'wide'], [1100, 800, 'mid'], [390, 760, 'narrow']]) {
   const p = await open(width, height);
   await p.waitForTimeout(500);
-  assert.equal(await adCount(p), 1, `${label}: lobby banner`);
-  const banner = await p.locator('#ad-lobby').boundingBox();
-  const breach = await p.locator('#start-btn').boundingBox();
-  assert.ok(banner.y - (breach.y + breach.height) >= 150, `${label}: BREACH is ${Math.round(banner.y - breach.y - breach.height)}px from the ad`);
-  for (const box of await p.locator('#intro button, #intro a').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().bottom))) {
-    assert.ok(banner.y - box >= 50, `${label}: a button or link is too close to the banner`);
-  }
+  assert.equal(await adCount(p), 0, `${label}: no ad on the start screen`);
   await shot(p, `ad-${label}-lobby`);
   await p.click('#start-btn');
   for (let round = 0; round < 7; round++) {
@@ -199,16 +193,30 @@ for (const [width, height, label] of [[1440, 900, 'wide'], [1100, 800, 'mid'], [
   await phase(p, 'done');
   await p.waitForTimeout(900);
   await shot(p, `ad-${label}-results`);
-  if (width >= 1040) {
+  if (width >= 1080) {
     assert.equal(await p.locator('.ad-side .ad-unit').count(), 2, `${label}: side ads`);
-    const [left, right, column] = await Promise.all(['#ad-left', '#ad-right', '.result-score'].map(s => p.locator(s).boundingBox()));
-    assert.ok(left.x >= 0 && right.x + right.width <= width, `${label}: side ads on screen`);
-    assert.ok(left.x + left.width <= column.x && right.x >= column.x + column.width, `${label}: side ads clear of the results`);
+    const boxes = () => Promise.all(['#ad-left', '#ad-right', '.answer-review'].map(s => p.locator(s).boundingBox()));
+    const [left, right, column] = await boxes();
+    assert.ok(left.x >= 56 && right.x + right.width <= width, `${label}: side ads on screen and clear of the menu button`);
+    assert.ok(column.x - (left.x + left.width) >= 59 && right.x - (column.x + column.width) >= 40, `${label}: gap to the content ${column.x - left.x - left.width} / ${right.x - column.x - column.width}`);
+    await p.evaluate(() => { document.getElementById('results').scrollTop = 400; });
+    await p.waitForTimeout(200);
+    const [leftAfter] = await boxes();
+    assert.ok(Math.abs(left.y - leftAfter.y - 400) < 2, `${label}: side ads scroll with the page`);
+    await shot(p, `ad-${label}-scrolled`);
   } else {
     assert.equal(await p.locator('#ad-inline .ad-unit').count(), 1, `${label}: inline ad`);
     await p.locator('#ad-inline').scrollIntoViewIfNeeded();
     await shot(p, `ad-${label}-inline`);
   }
+  // Choosing the daily game again keeps the same ads instead of asking for new ones.
+  await p.evaluate(() => { for (const unit of document.querySelectorAll('.ad-unit')) unit.dataset.first = '1'; });
+  const before = await adCount(p);
+  await p.click('#menu-btn');
+  await p.click('#menu-dialog [data-action="daily"]');
+  await p.waitForTimeout(500);
+  assert.equal(await adCount(p), before);
+  assert.equal(await p.locator('.ad-unit[data-first]').count(), before, `${label}: ads were requested again`);
   await p.context().close();
 }
 

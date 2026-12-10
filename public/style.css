@@ -39,22 +39,12 @@ body[data-phase="done"] .utility{display:none}
 .ad-label{margin:0 0 2px;font:11px/1.2 system-ui,sans-serif;color:var(--muted)}
 .ad-preview{border:2px dashed var(--muted);color:var(--muted);background:#0d1014d9;font-size:16px;overflow:hidden;line-height:2}
 ins.ad-unit{text-decoration:none}
-.ad-lobby{position:absolute;z-index:9;left:0;right:0;bottom:0;padding:4px 0 6px;background:var(--ink);border-top:1px solid var(--line)}
-.ad-side{position:absolute;z-index:13;top:90px}
-.ad-left{right:calc(50% + 320px)}
-.ad-right{left:calc(50% + 320px)}
+/* inside the scrolling results, 60px clear of the column so nobody taps an ad by accident */
+.ad-side{position:absolute;top:90px}
+.ad-left{right:calc(50% + 360px)}
+.ad-right{left:calc(50% + 360px)}
+@media(max-width:1079px){.ad-side{display:none}}
 .ad-inline{margin:34px 0}
-/* keep the buttons well above the banner: BREACH stays at least 150px from it */
-body.has-lobby-ad .intro{bottom:212px}
-@media(max-width:759px){
-  body.has-lobby-ad .intro{bottom:158px;gap:10px}
-  body.has-lobby-ad .intro-meta{flex-direction:row;font-size:13px}
-  body.has-lobby-ad .intro-meta>span{display:none}
-  body.has-lobby-ad .intro-meta nav{flex:1;justify-content:center}
-  body.has-lobby-ad .hero{top:7%}
-  body.has-lobby-ad .utility{top:10px;flex-direction:row}
-  body.has-lobby-ad .hero .runner-list img{display:none}
-}
 .lobby-stats{margin:0;font-size:17px;color:var(--foam);text-shadow:2px 2px 0 #000}
 .lobby-stats:empty{display:none}
 .panel h3{margin-top:14px}

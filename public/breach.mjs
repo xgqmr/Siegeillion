@@ -59,8 +59,7 @@ export class Breach {
     this.w = this.canvas.width = Math.ceil(width / scale);
     this.h = this.canvas.height = Math.ceil(height / scale);
     // Leave room under the floor for the map and room names above the buttons.
-    // with the start-screen banner up, phones lift the floor so the buttons sit below it
-    this.floor = Math.round(this.h * (width < 700 ? (this.hideNames ? 0.57 : 0.64) : 0.68));
+    this.floor = Math.round(this.h * (width < 700 ? 0.64 : 0.68));
     this.g.imageSmoothingEnabled = false;
   }
 
@@ -262,7 +261,7 @@ export class Breach {
       for (let x = 20; x < WALL_GAP; x += 40) box(x, -2, 1, h - floor, map.line);
       this.g.restore();
     }
-    if (!this.hideNames) this.drawMapNames(cam);
+    this.drawMapNames(cam);
   }
 
   // One title per map, however many rooms it has. It slides along to stay in view while you are
