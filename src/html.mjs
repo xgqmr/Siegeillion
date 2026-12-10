@@ -7,6 +7,12 @@ import { ADS } from '../public/ads-config.mjs';
 // The file AdSense looks for at the root of the domain.
 export const adsTxt = () => `google.com, ${ADS.client.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`;
 
+// For search engines: what may be crawled, and the list of pages.
+export const robotsTxt = () => `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}sitemap.xml\n`;
+export const sitemapXml = () => '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+  + ['', ...INFO_PAGES].map(page => `  <url><loc>${SITE.url}${page}</loc></url>`).join('\n')
+  + '\n</urlset>\n';
+
 // `live` is the published build; any other build only previews where the ads go.
 const adTags = live => `<meta name="google-adsense-account" content="${ADS.client}">` + (live
   ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS.client}" crossorigin="anonymous"></script>`

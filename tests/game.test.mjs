@@ -6,7 +6,7 @@ import { dailyPuzzle, FIRST_DAY } from '../public/deal.mjs';
 import { createStore, summary, encode, RANK_KEYS } from '../public/store.mjs';
 import { createGame, dailyGame, dayNumber } from '../public/engine.mjs';
 import { etDate, resetAt, matchAnswer, shareText, bandFor, TIERS, ROUNDS, ROUND_MS, PREVIEW_MS } from '../public/rules.mjs';
-import { homePage, infoPage, adsTxt, INFO_PAGES } from '../src/html.mjs';
+import { homePage, infoPage, adsTxt, robotsTxt, sitemapXml, INFO_PAGES } from '../src/html.mjs';
 import { showAd } from '../public/ads.mjs';
 import { ADS } from '../public/ads-config.mjs';
 import { MAPS, ROOMS, drawRoomArt } from '../public/maps.mjs';
@@ -293,6 +293,13 @@ test('the guide and FAQ are substantial, linked and match the game', () => {
   // every example question in the guide really is in the game
   for (const [, text] of guide.matchAll(/<li>(Name [^<]+)<\/li>/g)) assert.ok(PROMPTS.some(p => p.text === text), text);
   for (const page of INFO_PAGES) assert.ok(homePage().includes(`href="${page}"`), page);
+});
+
+test('robots.txt allows crawling and the sitemap lists every page', () => {
+  assert.match(robotsTxt(), /User-agent: \*\nAllow: \/\n/);
+  assert.ok(robotsTxt().includes('Sitemap: https://siegeillion.com/sitemap.xml'));
+  for (const page of ['', ...INFO_PAGES]) assert.ok(sitemapXml().includes(`<loc>https://siegeillion.com/${page}</loc>`), page);
+  assert.equal(sitemapXml().match(/<url>/g).length, INFO_PAGES.length + 1);
 });
 
 test('players can find the contact address', () => {

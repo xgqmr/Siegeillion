@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import sharp from 'sharp';
 import { figure, RUNNER_NAMES, POSE_NAMES, badge, drone } from './pixel-art.mjs';
 import { TIERS } from '../public/rules.mjs';
-import { homePage, infoPage, adsTxt, INFO_PAGES } from '../src/html.mjs';
+import { homePage, infoPage, adsTxt, robotsTxt, sitemapXml, INFO_PAGES } from '../src/html.mjs';
 
 await mkdir('public/assets', { recursive: true });
 const art = {
@@ -38,4 +38,6 @@ const live = !!process.env.CI;
 await writeFile('dist/index.html', homePage({ extraScripts, live }));
 for (const page of INFO_PAGES) await writeFile(`dist/${page}`, infoPage(page, { live }));
 await writeFile('dist/ads.txt', adsTxt());
+await writeFile('dist/robots.txt', robotsTxt());
+await writeFile('dist/sitemap.xml', sitemapXml());
 console.log(`Drew ${Object.keys(art).length} sprites and built dist/${extraScripts.length ? ' with local extras' : ''}.`);
