@@ -3,6 +3,7 @@ import { TIERS, BANDS, ROUND_MS, PREVIEW_MS, ROUNDS } from '../../public/rules.m
 import { RUNNERS } from '../../public/runners.mjs';
 import { MAPS, ROOMS } from '../../public/maps.mjs';
 import { PROMPTS, CATEGORIES } from '../../public/bank/index.mjs';
+import { SITE } from '../config.mjs';
 
 const seconds = ROUND_MS / 1000;
 const ladder = Object.values(TIERS).sort((a, b) => a.score - b.score);
@@ -96,6 +97,7 @@ export const FAQ = [
     ['What counts for a bomb site question?', 'Either room of a bomb site. If a site is two rooms, naming one of them is enough.'],
   ]],
   ['Accuracy', [
+    ['How do I report a wrong answer?', `Email ${SITE.email} with the question, the answer and what you think it should be. A link or a season number helps.`],
     ['How up to date are the answers?', 'The operator roster runs through September 2026 (Year 11 Season 3). Weapons and gadgets run through June 2026. Bomb sites and room names were gathered in December 2026.'],
     ['Are the answers always right?', 'Not necessarily. The questions are written by fans. Weapon stats are estimates, and bomb sites and room names come from community guides that sometimes disagree. Those questions are marked unverified.'],
     ['Why is one answer worth more than another?', 'The ranks are judged by hand on how likely most players are to think of it. They are not measured from other people’s games, so you may disagree with some.'],
@@ -115,10 +117,11 @@ export const FAQ = [
   ]],
   ['About', [
     ['Is this an official Ubisoft game?', 'No. Siegeillion is an unofficial fan project and is not affiliated with or endorsed by Ubisoft.'],
+    ['How do I contact you?', `Email ${SITE.email}.`],
     ['What do you do with my data?', 'We keep no database about you. The privacy page explains the game’s cookie and the cookies used for advertising.'],
   ]],
 ];
 
 export const faqBody = () => `<h1>Frequently asked questions</h1>
-${FAQ.map(([section, items]) => `<h2>${section}</h2>${items.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('')}`).join('')}
+${FAQ.map(([section, items]) => `<h2>${section}</h2>${items.map(([q, a]) => `<h3>${q}</h3><p>${a.replace(SITE.email, `<a href="mailto:${SITE.email}">${SITE.email}</a>`)}</p>`).join('')}`).join('')}
 <p><a href="./">Play today's game</a> · <a href="guide.html">Read the full guide</a></p>`;

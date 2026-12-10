@@ -68,12 +68,14 @@ const PRIVACY = `<h1>Privacy</h1><p>There are no accounts and we keep no databas
 <p>You can turn off personalised advertising in <a href="https://adssettings.google.com" rel="noopener noreferrer" target="_blank">Google’s ad settings</a>, and read <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer" target="_blank">how Google uses data from sites that use its services</a>. Other vendors’ cookies can be managed at <a href="https://www.aboutads.info/choices" rel="noopener noreferrer" target="_blank">aboutads.info</a>.</p>
 <p><button type="button" class="quiet" onclick="window.googlefc=window.googlefc||{};googlefc.callbackQueue=googlefc.callbackQueue||[];googlefc.callbackQueue.push(function(){googlefc.showRevocationMessage()})">Privacy choices</button></p>
 <h2>Hosting</h2><p>The site is a set of files served by GitHub Pages. GitHub may keep ordinary server logs, such as IP addresses, under its own privacy statement.</p>
-<h2>What we don’t do</h2><p>We don’t sell player records and we collect no payment details.</p>`;
+<h2>What we don’t do</h2><p>We don’t sell player records and we collect no payment details.</p>
+<h2>Contact</h2><p>Questions about privacy: <a href="mailto:${SITE.email}">${SITE.email}</a>. If you email us, we use your address only to reply.</p>`;
 
 const about = () => `<h1>About Siegeillion</h1><p>A fan-made daily trivia game about Rainbow Six Siege. It is not affiliated with or endorsed by Ubisoft. Rainbow Six Siege and operator, weapon and map names belong to their owners; the pixel art here is original.</p>
 <h2>Credit</h2><p>The rarity-scoring idea comes from Krillion, and the game began as a fork of OpenKrillion, an independent MIT-licensed implementation.</p>
 <h2>Accuracy</h2><p>The questions are fan-written. Weapon stats are unverified estimates, bomb sites and room names come from fan guides, and many loadout and history answers have not been checked. The roster runs through September 2026; weapons and gadgets through June 2026.</p>
-<h2>How to play</h2>${guide()}`;
+<h2>How to play</h2>${guide()}
+<h2>Contact</h2><p>Found a wrong answer, or have an idea for a question? Email <a href="mailto:${SITE.email}">${SITE.email}</a>.</p>`;
 
 const PAGES = {
   'guide.html': ['How to play', guideBody],

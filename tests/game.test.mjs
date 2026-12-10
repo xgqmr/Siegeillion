@@ -295,6 +295,10 @@ test('the guide and FAQ are substantial, linked and match the game', () => {
   for (const page of INFO_PAGES) assert.ok(homePage().includes(`href="${page}"`), page);
 });
 
+test('players can find the contact address', () => {
+  for (const page of ['about.html', 'privacy.html', 'faq.html']) assert.ok(infoPage(page).includes('href="mailto:contact@siegeillion.com"'), page);
+});
+
 test('pages work from a subfolder, with no server, trackers or support links', () => {
   const pages = [homePage(), infoPage('about.html'), infoPage('privacy.html')].join('');
   assert.ok(pages.includes('Not affiliated with Ubisoft'));
